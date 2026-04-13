@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --shuka-red: #c1121f;
+  --shuka-blue: #1d4ed8;
+  --shuka-yellow: #f2c94c;
+  --shuka-cream: #fff8e7;
+  --shuka-black: #101010;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--shuka-black);
+}
+
+body::selection {
+  background: rgba(242, 201, 76, 0.35);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+.shuka-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.shuka-border {
+  position: relative;
+}
+
+.shuka-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, var(--shuka-red), var(--shuka-yellow), var(--shuka-blue));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.signature-wrap {
+  position: relative;
+  width: min(560px, 96vw);
+  margin: 0 auto;
+}
+
+.signature-reveal {
+  animation: reveal-writing 4.9s ease-in-out infinite;
+}
+
+.signature-underline {
+  stroke-dasharray: 560;
+  stroke-dashoffset: 560;
+  animation: draw-underline 4.9s ease-in-out infinite;
+}
+
+.signature-caption {
+  opacity: 0;
+  animation: reveal-caption 4.9s ease-in-out infinite;
+}
+
+.pen-tracker {
+  animation: pen-visibility 4.9s ease-in-out infinite;
+}
+
+.signature-lettering {
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.18));
+}
+
+.signature-letter {
+  opacity: 0;
+  animation: letter-appear 0.15s ease-out forwards;
+}
+
+@keyframes letter-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-writing {
+  0%, 100% { opacity: 1; }
+}
+
+@keyframes draw-underline {
+  0%, 60% {
+    stroke-dashoffset: 560;
+    opacity: 0;
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-caption {
+  0%, 80% { opacity: 0; }
+  90%, 100% { opacity: 1; }
+}
+
+@keyframes pen-visibility {
+  0%, 100% { opacity: 0; }
+}
