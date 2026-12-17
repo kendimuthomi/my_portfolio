@@ -1,0 +1,10 @@
+.developer-console { margin-block: 4rem; padding: clamp(1rem, 4vw, 2.5rem); background: #15182b; border: 1px solid #635045; }
+.developer-console h2 { font-size: clamp(2.6rem, 6vw, 4rem); }
+.developer-console form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.developer-console label { grid-column: 1 / -1; }
+.developer-console input { min-width: 0; background: #0d1020; color: #f5eddf; border: 1px solid #827469; padding: .6rem; font: inherit; }
+.console-output { margin-top: 1rem; min-height: 5rem; max-height: 24rem; overflow: auto; overflow-wrap: anywhere; }
+.console-output dl div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: .3rem 0; }
+.console-output dt, .console-echo { font: 500 .9rem var(--mono); color: #90b9a6; }
+.console-output dd { margin: 0; }
+

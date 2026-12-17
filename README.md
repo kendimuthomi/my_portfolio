@@ -1,238 +1,46 @@
-# Jackline Muthomi's Portfolio
+# Kendi.dev
 
-A culture-inspired portfolio site that blends software engineering, technical writing, and visual storytelling. Built with React, this project showcases not just what I can build, but how I approach problems: with clarity, craft, and consideration for the person on the other side of the screen.
+**Rooted in Africa. Engineered for the world.**
 
-## Why This Portfolio Exists
+Jackline Muthomi’s full-stack portfolio, case studies, technical guides and architecture explorer. The design pairs midnight indigo and warm ivory with copper accents and an animated contour study. It uses Cormorant Garamond, Manrope and IBM Plex Mono. The artwork is an abstract illustration informed by [UNESCO’s Mount Kenya maps](https://whc.unesco.org/en/list/800/maps/). [Meru Museum](https://nmk.go.ke/meru-museum/) and the [Smithsonian’s Meru collection](https://www.si.edu/object/archives/sova-eepa-1985-014?edan_fq%5B0%5D=culture%3A%22Meru+%28African+people%29%22) provide cultural reference. The supplied kitenge print informs the palette and geometric details across the public site and admin dashboard.
 
-This isn't just a collection of projects in a template. This portfolio is a **statement** about how I work and who I am as someone entering tech.
+## Run locally
 
-### The Story Behind It
+Use Node.js 22.12 or later and a running PostgreSQL database. The included Compose file can start PostgreSQL 17 bound to loopback.
 
-I come from a **teaching background** (Bachelor of Education) and discovered my love for building clear, human-centered digital experiences. After completing a rigorous software engineering bootcamp at **ALX-Holberton**, I'm now breaking into tech with three core strengths:
+1. Run `npm ci`.
+2. Copy `.env.example` to `.env`. Set `DATABASE_URL` to your database. To use Compose, set `POSTGRES_PASSWORD` in `.env`, use the same password (URL-encoded) in `DATABASE_URL`, and run `docker compose up -d --wait db`.
+3. Run `npm run db:generate`, `npm run db:migrate`, and `npm run db:seed`. Seed inserts missing starter records. It preserves edits to existing entries.
+4. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the local environment or `.env`, then run `npm run admin:create`. Use a password of at least 14 characters. Remove both bootstrap values from the environment after setup. Rerunning the command for the same email rotates its password and revokes sessions.
+5. Run `npm run dev:api` and `npm run dev` in separate terminals. Open [the portfolio](http://localhost:5173) or [the dashboard](http://localhost:5173/admin). If Vite uses a different origin, set `PUBLIC_ORIGIN` to the exact browser origin and restart Express.
 
-1. **Frontend Development** — I build interfaces that work well and feel good to use
-2. **Technical Writing** — I explain complex technical ideas in ways beginners actually understand
-3. **Cultural Perspective** — I bring intentionality and meaning to every design choice
+In the dashboard, upload assets before selecting them in an entry or the site profile. Image uploads require alternative text. Create résumé entries using PDF uploads. Use the Published checkbox to control visibility. Contact messages arrive in Enquiries and can be marked read or deleted. Email links open your mail client. Daily analytics count page views by path and contain no IP addresses, visitor identifiers or cookies. The rate limiter uses IP addresses in process memory.
 
-This portfolio visual identity is inspired by **Maasai shuka colours** (red, yellow, blue from Kenyan culture). It's deliberate. It says: _I bring both technical skill and cultural awareness to my work._
+The optional assistant is disabled by default. Set `ENABLE_ASSISTANT=true` and restart the API to enable it. It retrieves answers from published content and links to its sources. It uses keyword matching and needs no model service or API key.
 
-### Who This Is For
+## Architecture
 
-- **Recruiters and hiring managers** looking for a junior/entry-level frontend developer with strong communication skills
-- **Teams building education tech, developer tools, or documentation** where clarity matters
-- **Anyone who values craft** — attention to detail, thoughtful finishing, and building things that don't just work but feel good
+- **React, TypeScript and Vite** render public routes. The admin dashboard, legacy guides and optional assistant load in separate bundles.
+- **Express** provides same-origin JSON endpoints, multipart uploads and media delivery. Zod validates request data. Admin writes require a live server-side session and a matching request origin. Passwords use salted scrypt. Sessions use opaque tokens with only their digests stored in PostgreSQL.
+- **Prisma and PostgreSQL** store editable entries, profile data, image/PDF bytes, enquiries, sessions and aggregate views. Draft entries and their exclusively attached assets require an admin session. Media reference updates and deletion share a transaction lock.
+- **Deployment** serves the compiled frontend and API from one Express process. A Dockerfile and Prisma migration are included. See [deployment instructions](docs/deployment.md).
 
----
+## Verification
 
-## What's Inside This Project
-
-### Pages & Features
-
-- **Home** — A compelling introduction with personality, culture-inspired design, and recruiter-ready positioning
-- **Portfolio** — Featured projects with tech stack, descriptions, and GitHub links
-- **Résumé** — Downloadable resume and education/skills overview
-- **Technical Writings** — Beginner-friendly guides on Git/GitHub and APIs, proving I can teach
-- **Animated Signature Footer** — A handwritten-style animated signature reflecting the personal touch in everything I build
-
-### Key Projects Showcased
-
-1. **Chrome Extension Explorer** — Shows curiosity about how software integrates into user workflows
-2. **Systems & DevOps Foundations** — Demonstrates comfort with command line depth and infrastructure thinking
-3. **Low-Level Programming (C)** — Proves I understand fundamentals and can think systematically about problems
-
-### Technical Writings
-
-- **"How to Use Git and GitHub for Beginners"** — Helps new developers understand version control without jargon
-- **"How APIs Work: A Beginner's Guide"** — Makes REST APIs approachable for learners entering tech
-
----
-
-## Tech Stack & Reasoning
-
-### Why These Tools?
-
-```json
-{
-  "react": "Declarative UI, component reusability — the modern way to build scalable frontend apps",
-  "react-router": "Client-side routing keeps the experience smooth without page reloads",
-  "framer-motion": "Polished animations (signature footer, page transitions) that feel premium without being distracting",
-  "tailwind-css": "Utility-first approach means rapid iteration and consistent design system",
-  "vercel": "Deploy & scale easily for recruiter access; shows I understand the full pipeline"
-}
-```
-
-**Philosophy**: I don't just use tools — I choose them intentionally based on what serves the project and the user. React because I love component architecture. Tailwind because constraints drive better design decisions. Framer Motion because animation should enhance, not distract.
-
----
-
-## Running This Locally
-
-### Prerequisites
-
-- Node.js (v16 or higher)
-- npm or yarn
-
-### Installation & Development
-
-```bash
-# Install dependencies
-npm install
-
-# Start the development server (runs on http://localhost:3000)
-npm start
-```
-
-### Build for Production
-
-```bash
+```text
+npm run lint
 npm run build
-```
-
-This creates an optimized, minified build ready for deployment.
-
-### Run Tests
-
-```bash
 npm test
 ```
 
----
+For the real database test, provision a dedicated database, apply the migrations with its URL as `DATABASE_URL`, then set `TEST_DATABASE_URL` to the same URL and run `npm run test:integration`. This creates and removes test records and exercises authenticated publishing, image and PDF access, contact storage, analytics and logout.
 
-## How to Customize
+## Content checklist
 
-All personal content lives in a **centralized data file** for easy updates:
-
-```javascript
-// src/siteData.js
-const siteData = {
-  name: "Jackline Muthomi",
-  title: "Frontend Developer & Technical Writer",
-  email: "kendijackline42@gmail.com",
-  github: "https://github.com/kendimuthomi",
-  linkedin: "https://www.linkedin.com/in/jackline-kendi",
-  projects: [...],
-  writings: [...],
-  // ...
-};
-```
-
-To update content:
-
-1. Edit `src/siteData.js` with your information
-2. Components automatically reflect the changes
-3. No need to hunt through the codebase
-
----
-
-## Key Design Decisions
-
-### 1. **Animated Signature, Not Stock Footer**
-
-The handwritten animated signature isn't decorative — it's functional. It humanizes the portfolio and shows:
-
-- I care about details and first impressions
-- I can work with SVG and animation (technical chops)
-- I value personality in professional spaces
-
-### 2. **Technical Writing as a Core Feature**
-
-Most portfolios show _what_ you've built. This one also shows _how well you can teach_. My API and Git guides prove I can bridge the gap between complex ideas and human understanding — invaluable for developer advocacy, education tech, or design systems work.
-
-### 3. **Culture-Inspired Visual Identity**
-
-The Maasai shuka colours aren't random. They signal:
-
-- I'm thoughtful about visual communication
-- I bring diverse perspectives to tech teams
-- I build with intentionality and meaning
-
-### 4. **Single Data Source of Truth**
-
-`siteData.js` powers the entire site. This reflects my philosophy: **write DRY code** and **keep maintenance simple**. Easy customization means I can iterate on content without refactoring HTML.
-
----
-
-## My Approach to Building This
-
-### The Teaching Mindset
-
-Because I have an education background, I design everything assuming the user might be **new to this space**. Clear navigation, obvious CTAs, no jargon creep.
-
-### The Craft Mindset
-
-I crochet, which teaches patience and attention to finishing. Every button, animation, and line spacing is considered. Nothing is "good enough" — it's crafted.
-
-### The Systems Thinking
-
-From studying low-level programming and DevOps, I understand that small choices compound. Fast load times, accessible markup, and performant animations aren't nice-to-have — they're part of the foundation.
-
----
-
-## What This Says About Me
-
-If you're hiring:
-
-- ✅ I can build frontend experiences that scale
-- ✅ I can explain technical concepts clearly to any audience
-- ✅ I care deeply about the details and the user's experience
-- ✅ I bring cultural awareness and diverse perspective to tech teams
-- ✅ I learn systematically (bootcamp proof) and stay curious (personal projects)
-- ✅ I understand that code isn't written for computers — it's written for humans
-
----
-
-## Get in Touch
-
-- **Portfolio Site**: [Live here]
-- **Email**: kendijackline42@gmail.com
-- **GitHub**: https://github.com/kendimuthomi
-- **LinkedIn**: https://www.linkedin.com/in/jackline-kendi
-- **Location**: Nairobi, Kenya
-
-I'm open to:
-
-- Frontend development roles
-- Technical writing & documentation positions
-- Junior software engineer positions
-- Opportunities in education tech, developer tools, or design systems
-
----
-
-## License
-
-This portfolio is my personal project, built to showcase my skills. Feel free to explore the code, but please respect that it represents my unique story and perspective.
-
----
-
-**Built with React, Tailwind CSS, Framer Motion, and a whole lot of intention.**
-
-```text
-src/siteData.js
-```
-
-Update that file to replace placeholders like:
-
-- name
-- title
-- tagline
-- email
-- GitHub URL
-- LinkedIn URL
-- resume path
-- education
-- skills
-- project links
-
-## Resume download
-
-If you want the "Download Resume" button to work, add your PDF to `public/` and set the path in `src/siteData.js`, for example:
-
-```js
-resumePath: "/resume.pdf";
-```
-
-## Notes
-
-- Internal app navigation uses React Router links
-- Theme state is managed globally from `App.js`
-- The project currently uses Create React App
+- [x] Kitenge print reference for the site palette and motifs.
+- [x] Caterpillar photograph for the About page.
+- [ ] Confirmed roles, dates, organisations and responsibilities for the experience section.
+- [ ] School management, healthcare and DAU case studies with your role, approved screenshots, stack, process, architecture, outcomes and any public links. These entries start as drafts.
+- [ ] Role-specific résumé PDFs and their public labels.
+- [ ] Review the existing profile, education, availability, project links and skills imported from the repository.
+- [ ] Confirm production hostname, PostgreSQL host and deployment provider before launch.

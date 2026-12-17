@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EntryKind {
+  PROJECT
+  EXPERIENCE
+  EDUCATION
+  SKILL
+  RESUME
+  ARCHITECTURE
+}
+
+model Entry {
+  id        String    @id @default(uuid())
+  kind      EntryKind
+  slug      String
+  title     String
+  published Boolean   @default(false)
+  position  Int       @default(0)
+  data      Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([kind, slug])
+  @@index([kind, published, position])
+}
+
+model Profile {
+  id   Int  @id
+  data Json
+}
+
+model Media {
+  id        String   @id @default(uuid())
+  name      String
+  mime      String
+  alt       String
+  bytes     Bytes
+  createdAt DateTime @default(now())
+}
+
+model Admin {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  sessions     Session[]
+}
+
+model Session {
+  tokenHash String   @id
+  expiresAt DateTime
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Enquiry {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model PageView {
+  day   DateTime @db.Date
+  path  String
+  count Int      @default(1)
+
+  @@id([day, path])
+}

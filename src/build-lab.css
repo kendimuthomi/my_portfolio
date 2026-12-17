@@ -1,0 +1,40 @@
+.build-lab > .shell { display: block; }
+.lab-heading, .lab-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.lab-heading { justify-content: space-between; }
+.lab-heading .field { min-width: min(16rem, 100%); }
+.lab-controls { margin: 1.4rem 0; }
+.lab-controls small { align-self: center; color: #dfdfd2; }
+.lab-graph { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.lab-stop { position: relative; min-width: 0; }
+.lab-stop .node { width: 100%; overflow-wrap: anywhere; }
+.lab-stop .node[data-packet="request"] { box-shadow: inset 0 -4px var(--edition-copper); }
+.lab-stop .node[data-packet="response"] { box-shadow: inset 0 -4px var(--edition-jade); }
+.lab-stop[data-connected]::after {
+  content: "";
+  position: absolute;
+  width: .65rem;
+  right: -.65rem;
+  top: 50%;
+  height: 1px;
+  background: var(--edition-jade);
+  pointer-events: none;
+}
+@keyframes lab-request { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.lab-stop[data-flow="request"]::after { animation: lab-request .42s linear both; transform-origin: left; background: var(--edition-copper); }
+.lab-stop[data-flow="response"]::after { animation: lab-request .42s linear both; transform-origin: right; }
+.lab-status { min-height: 1.6em; font: 500 .8rem var(--mono); }
+.lab-inspector { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; margin-block: 1rem; }
+.lab-detail,.lab-api { padding: clamp(1rem,3vw,2rem); background: #182829; border: 1px solid #58766a; }
+.lab-detail ul { padding-left: 1.2rem; overflow-wrap: anywhere; }
+.lab-detail li small { display: block; color: var(--edition-jade); }
+.lab-api pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; background: #111322; color: #f5e9db; }
+.lab-more { display: inline-block; margin-top: .8rem; }
+@media (max-width: 660px) {
+  .lab-graph, .lab-inspector { grid-template-columns: 1fr; }
+  .lab-stop[data-connected]::after { width: 1px; height: .65rem; top: 100%; right: 50%; }
+  .lab-stop[data-flow="request"]::after,
+  .lab-stop[data-flow="response"]::after { animation: none; }
+}
+
+.lab-more + .lab-more { margin-left: 1rem; }
+.lab-live-result { white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #15182b; border: 1px solid #635045; }
