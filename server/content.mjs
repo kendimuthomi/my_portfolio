@@ -82,6 +82,27 @@ export const initialEntries = [
     title, position, published: false,
     data: {summary: 'Draft. Add confirmed project scope, contributions and approved materials before publishing.'},
   })),
+  {
+    kind: 'EXPERIENCE', slug: 'minzo-africa-part-time', title: 'Part-time Project Work', position: 1, published: true,
+    data: {
+      organisation: 'Minzo Africa', period: 'Part-time',
+      details: 'Working on side projects at Minzo Africa on a part-time basis, contributing to project work alongside my other professional responsibilities.',
+    },
+  },
+  {
+    kind: 'EXPERIENCE', slug: 'dau-head-of-operations', title: 'Head of Operations', position: 0, published: true,
+    data: {
+      organisation: 'DAU Technologies', period: 'Current',
+      details: 'Leading operations at DAU Technologies, working across technology and logistics with a focus on motorcycle deliveries. Coordinating people and delivery operations has shaped how I approach processes, communication and the role of software in everyday work.',
+    },
+  },
+  {
+    kind: 'EXPERIENCE', slug: 'kailab-independent-builder', title: 'Building KaiLab', position: 2, published: true,
+    data: {
+      organisation: 'KaiLab', period: 'In progress',
+      details: 'Building KaiLab as an independent project while learning agentic AI engineering. Using the project to apply what I learn and develop practical experience with AI agents.',
+    },
+  },
   ...site.education.map((label, position) => {
     const [title, organisation] = label.split(' — ');
     return {kind: 'EDUCATION', slug: 'education-' + (position + 1), title, position, published: true, data: {organisation}};

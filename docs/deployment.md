@@ -1,5 +1,47 @@
 # Deploy Kendi.dev
 
+## Vercel with hosted PostgreSQL
+
+The repository includes a Vercel function in `api/index.mjs`. Vercel serves the Vite build from `dist`, forwards `/api/*` to Express, and serves `index.html` for frontend routes. Prisma Client is generated during the Vercel build.
+
+1. In your Vercel project, open Storage and connect a Neon PostgreSQL database from the Marketplace. Choose a region near your Vercel function. Keep production and preview databases separate.
+2. Under Settings → Environment Variables, set `DATABASE_URL` to the hosted database's pooled PostgreSQL URL with TLS enabled. Set `PUBLIC_ORIGIN` to the exact production HTTPS origin, such as `https://your-project.vercel.app`, with no trailing slash. Set `ENABLE_ASSISTANT=true` only if you want the portfolio assistant. Database credentials are server variables and must never use a `VITE_` prefix.
+3. Initialize the hosted database from your computer using its direct PostgreSQL connection URL. In a fresh PowerShell terminal in the project folder, run the commands below. Enter the URL at the prompt. It is kept in this terminal's environment and does not replace the local `.env` file.
+
+   ```powershell
+   $connection = Read-Host 'Hosted database direct connection URL' -AsSecureString
+   $env:DATABASE_URL = [System.Net.NetworkCredential]::new('', $connection).Password
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   ```
+
+   Check each command succeeds before proceeding. Seed adds missing starter records and preserves existing records. To transfer edited local content and uploaded media instead, restore a PostgreSQL backup into the hosted database.
+
+4. Create your production administrator in that same terminal.
+
+   ```powershell
+   $env:ADMIN_EMAIL = Read-Host 'Admin email'
+   $password = Read-Host 'Admin password (at least 14 characters)' -AsSecureString
+   $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+   npm run admin:create
+   Remove-Item Env:ADMIN_PASSWORD, Env:ADMIN_EMAIL, Env:DATABASE_URL
+   Remove-Variable password, connection
+   ```
+
+   Close this terminal when finished. Future schema changes require `npm run db:migrate` against the hosted database before deploying code that depends on them.
+
+5. Commit and push the deployment files, then redeploy on Vercel. Keep the project root at this repository's root. The checked-in `vercel.json` sets the build command and `dist` output directory.
+6. Open `https://your-project.vercel.app/api/content` and confirm it returns JSON. Check About directly, reload it, then sign in at `/admin` and submit a contact enquiry. When adding a custom domain, update `PUBLIC_ORIGIN` and redeploy so forms accept that origin.
+
+Vercel does not start `npm run dev:api` or the local PostgreSQL process. The function imports Express directly and connects to the hosted database on demand. Uploaded media remains in PostgreSQL.
+
+The existing upload control permits 8 MB locally. Standard Vercel Functions have a 4.5 MB request/response limit, so keep uploads comfortably below that limit, including multipart overhead. Larger media needs a separate object storage upload flow. Rate limiting currently lives in each function instance and is not a shared production-wide limit.
+
+References: [Vercel Marketplace storage](https://vercel.com/docs/marketplace-storage), [Vercel Function limits](https://vercel.com/docs/functions/limitations), [Prisma deployment](https://www.prisma.io/docs/guides/deployment/vercel).
+
+## Container or Node host
+
 Run the supplied container on a Node-capable host with a persistent PostgreSQL database and HTTPS termination. Express serves both the frontend and API from one origin.
 
 ## Provision and release

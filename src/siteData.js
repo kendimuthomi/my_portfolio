@@ -22,6 +22,7 @@ const siteData = {
   education: [
     "Bachelor of Education (Arts) — University of Nairobi",
     "Software Engineering Bootcamp (1 year) — ALX-Holberton",
+    "Master of Education — Liverpool John Moores University",
   ],
   skills: {
     frontend: ["React", "JavaScript", "HTML", "CSS", "Responsive Design"],
